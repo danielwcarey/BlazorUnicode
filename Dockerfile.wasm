@@ -3,12 +3,12 @@
 #
 # dotnet publish "BlazorUnicode.csproj" -c Release -o dist/
 #
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY /src/BlazorUnicode .
 RUN dotnet publish "BlazorUnicode.csproj" -c Release -o /app/publish 
 
-FROM nginx:alpine AS final
+FROM nginx:1.28-alpine-slim AS final
 # FROM mcr.microsoft.com/dotnet/aspnet:9.0-bookworm-slim-amd64 AS final
 EXPOSE 80
 COPY --from=build /src/nginx.conf /etc/nginx/nginx.conf
