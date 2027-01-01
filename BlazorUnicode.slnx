@@ -1,0 +1,19 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="build.ps1" />
+    <File Path="Dockerfile" />
+    <File Path="Dockerfile.wasm" />
+    <File Path="publish-wasm.ps1" />
+    <File Path="readme.md" />
+    <File Path="run.ps1" />
+  </Folder>
+  <Project Path="src/BlazorUnicode/BlazorUnicode.csproj" />
+  <Project Path="src/BlazorUnicodeServer/BlazorUnicodeServer.csproj" />
+  <Project Path="src/BlazorUnicode.AppHost/BlazorUnicode.AppHost.csproj" />
+  <Project Path="src/BlazorUnicode.ServiceDefaults/BlazorUnicode.ServiceDefaults.csproj" />
+</Solution>

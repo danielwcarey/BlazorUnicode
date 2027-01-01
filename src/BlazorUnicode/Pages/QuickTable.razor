@@ -1,0 +1,26 @@
+@page "/tables/{StartCode}"
+@using System.Globalization
+
+@if (Group is { } group)
+{
+    <PageTitle>@group.Name | Unicode Explorer</PageTitle>
+    <h1 class="collection-heading">@group.Name</h1>
+    <CodePointTable @key="group.StartCode" StartCode="group.StartCode" ColumnCount="group.ColumnCount"
+                    Title="@group.Name" ShowUnicodeName="group.ShowUnicodeName" />
+}
+else
+{
+    <PageTitle>Table not found | Unicode Explorer</PageTitle>
+    <h1>Table not found</h1>
+    <p>Choose a table from the navigation to continue exploring.</p>
+}
+
+@code {
+    [Parameter]
+    public string StartCode { get; set; } = "";
+
+    private UnicodeCharacterGroup? Group =>
+        int.TryParse(StartCode, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code)
+            ? UnicodeCharacterGroup.All.FirstOrDefault(group => group.StartCode == code)
+            : null;
+}

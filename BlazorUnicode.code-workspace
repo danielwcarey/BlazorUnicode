@@ -1,0 +1,10 @@
+{
+	"folders": [
+		{ "path": "."},
+		{ "path": "src/BlazorUnicodeServer"},
+		{ "path": "src/BlazorUnicode"}
+	],
+	"settings": {
+		"dotnet.defaultSolution": "BlazorUnicode.slnx"
+	}
+}
