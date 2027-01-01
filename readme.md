@@ -14,6 +14,16 @@ Some of the things I find myself doing frequently is:
 
 * Just browsing all the effort put into a font.
 
+### Run locally with .NET Aspire
+
+Start the AppHost from the repository root:
+
+```powershell
+dotnet run --project src\BlazorUnicode.AppHost\BlazorUnicode.AppHost.csproj
+```
+
+Open the Aspire dashboard URL shown in the console, then follow the `blazorunicode-server` endpoint to the app.
+
 ### Running locally using docker
 
 1. Build the container using:

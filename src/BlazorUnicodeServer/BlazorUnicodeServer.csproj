@@ -13,6 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\BlazorUnicode.ServiceDefaults\BlazorUnicode.ServiceDefaults.csproj" />
 		<ProjectReference Include="..\BlazorUnicode\BlazorUnicode.csproj" />
 	</ItemGroup>
 

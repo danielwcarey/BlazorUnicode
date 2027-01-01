@@ -2,12 +2,12 @@
 
 @font-face {
     font-family: "Cascadia Code NF";
-    src: url('lib/fonts/CascadiaCodeNF.woff2');
+    src: url('../lib/fonts/CascadiaCodeNF.woff2');
 }
 
 @font-face {
     font-family: "Cascadia Mono NF";
-    src: url('fonts/CascadiaMonoNF.woff2');
+    src: url('../lib/fonts/CascadiaMonoNF.woff2');
 }
 
 html, body {
