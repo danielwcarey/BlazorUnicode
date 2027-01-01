@@ -28,6 +28,7 @@ Some of the things I find myself doing frequently is:
 ### Prerequisites
 
 * The .NET SDK selected by [global.json](global.json), currently **11.0.101**, for local builds and publishing.
+* The WebAssembly build tools workload (`dotnet workload install wasm-tools`) for publishing.
 * PowerShell for the scripts; PowerShell 7 (`pwsh`) is used in CI.
 * Docker Desktop with Linux containers for container builds and runs. Both Dockerfiles use .NET 11 SDK and ASP.NET Core runtime images.
 
@@ -75,7 +76,9 @@ docker run --rm --name blazorunicode -p 8080:8080 blazorunicode
 
 The script cleans the generated [wasm](wasm) directory, then publishes the client in Release mode for `net11.0`. Deploy the contents of [wasm/wwwroot](wasm/wwwroot) to a static host with SPA fallback to `index.html`; no .NET runtime is required on that static host. Do not place hand-written files in the generated output directory.
 
-The Azure Static Web Apps workflow installs the SDK from [global.json](global.json), runs this script, and uploads the prepublished assets rather than relying on the deployment action to choose a .NET version.
+The Azure Static Web Apps workflow installs the SDK from [global.json](global.json) and the WebAssembly build tools, runs this script, and uploads the prepublished assets rather than relying on the deployment action to choose a .NET version.
+
+The client uses JavaScript-based WebAssembly exception handling for compatibility with browsers that cannot run .NET 11's native exception handling, including Edge's enhanced-security interpreter. This compatibility setting may reduce performance. See [dotnet/aspnetcore#70970](https://github.com/dotnet/aspnetcore/issues/70970).
 
 ### Host WebAssembly using .NET instead of nginx
 

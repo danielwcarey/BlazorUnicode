@@ -5,6 +5,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json .
 COPY src ./src
+RUN dotnet workload install wasm-tools --skip-manifest-update
 WORKDIR "/src/src/BlazorUnicodeServer"
 RUN dotnet publish "BlazorUnicodeServer.csproj" -c Release -o /app/publish 
 
