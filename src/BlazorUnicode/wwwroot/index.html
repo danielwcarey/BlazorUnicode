@@ -5,9 +5,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+        try {
+            const savedScheme = localStorage.getItem("unicode-color-scheme");
+            document.querySelector('meta[name="color-scheme"]').content =
+                savedScheme === "light" || savedScheme === "dark" ? savedScheme : "light dark";
+        } catch (_) {
+            document.querySelector('meta[name="color-scheme"]').content = "light dark";
+        }
+    </script>
     <base href="/" />
     <script src="theme.js"></script>
-    <title>BlazorUnicode</title>
+    <title>Unicode Character Explorer</title>
+    <meta name="description" content="Explore, search, and copy Unicode characters." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9f1e8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1a14" />
+    <link href="icon.svg" rel="icon" type="image/svg+xml" />
+    <link href="favicon.ico" rel="icon" sizes="32x32" />
     <link href="lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
     <link href="lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link href="lib/open-iconic/font/css/open-iconic-bootstrap.css" rel="stylesheet" />

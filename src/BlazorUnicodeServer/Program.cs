@@ -1,6 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -8,12 +9,19 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
+    app.UseHsts();
 }
 
 app.Use(async (context, next) =>
 {
     context.Response.OnStarting(() =>
     {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        context.Response.Headers["X-Frame-Options"] = "DENY";
+        context.Response.Headers["Permissions-Policy"] =
+            "camera=(), microphone=(), geolocation=(), payment=()";
+
         var path = context.Request.Path.Value ?? "";
         var isFramework = context.Request.Path.StartsWithSegments("/_framework");
         if (context.Response.StatusCode == StatusCodes.Status404NotFound &&

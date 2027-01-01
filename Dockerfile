@@ -13,6 +13,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 LABEL com.azure.containerizationassist.createdby="containerization-assist"
 WORKDIR /app
 EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    ASPNETCORE_ENVIRONMENT=Production
 COPY --from=build /app/publish .
 USER $APP_UID
 # Probe HTTP externally; the runtime image does not include curl or wget.
