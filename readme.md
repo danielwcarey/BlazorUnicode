@@ -1,6 +1,6 @@
-## Blazor Unicode WASM + Progressive Web Application
+## Blazor Unicode - .NET 11 WebAssembly + Progressive Web Application
 
-This is a PWA convergence of my C# code snippets built over the years to work with Unicode and Unicode fonts. The original code is based on several [LINQPad](https://www.linqpad.net/) C# snippets. This application uses [Microsoft's own (excellent) Cascadia Code font](https://github.com/microsoft/cascadia-code); for both the uesr interface and for the rendering of the code points.
+This is a PWA convergence of my C# code snippets built over the years to work with Unicode and Unicode fonts. The original code is based on several [LINQPad](https://www.linqpad.net/) C# snippets. This application uses [Microsoft's own (excellent) Cascadia Code font](https://github.com/microsoft/cascadia-code) for both the user interface and the rendering of code points.
 
 You can try this application from here:  [Azure Static Apps](https://green-water-0d096c610.azurestaticapps.net)
 
@@ -14,6 +14,23 @@ Some of the things I find myself doing frequently is:
 
 * Just browsing all the effort put into a font.
 
+### Features
+
+* A redesigned character explorer with light and dark themes, responsive navigation, and a collapsible sidebar.
+* Filterable navigation for 15 collections and their individual tables, including arrows, boxes, languages, ancient alphabets, mathematics, music, games, and emoticons.
+* Custom character tables with a hexadecimal starting point, one to eight columns, and optional Unicode names.
+* Search by character name or a pasted character, with an adjustable maximum result count.
+* Select a character to view its name, alternative name, code point, and decimal HTML entity in a details panel. Close the panel with its close button or Escape.
+* Copy characters and decimal entities to the clipboard, with confirmation feedback.
+* Progressive Web App support with offline browsing after the first successful online load and service-worker activation, including the Unicode database.
+* .NET 11 throughout the solution, standalone WASM publishing, ASP.NET Core/Kestrel container hosting, and .NET Aspire orchestration.
+
+### Prerequisites
+
+* The .NET SDK selected by [global.json](global.json), currently **11.0.101**, for local builds and publishing.
+* PowerShell for the scripts; PowerShell 7 (`pwsh`) is used in CI.
+* Docker Desktop with Linux containers for container builds and runs. Both Dockerfiles use .NET 11 SDK and ASP.NET Core runtime images.
+
 ### Run locally with .NET Aspire
 
 Start the AppHost from the repository root:
@@ -23,6 +40,12 @@ dotnet run --project src\BlazorUnicode.AppHost\BlazorUnicode.AppHost.csproj
 ```
 
 Open the Aspire dashboard URL shown in the console, then follow the `blazorunicode-server` endpoint to the app.
+
+To run just the ASP.NET Core host:
+
+```powershell
+dotnet run --project src\BlazorUnicodeServer\BlazorUnicodeServer.csproj
+```
 
 ### Running locally using docker
 
@@ -36,6 +59,39 @@ Open the Aspire dashboard URL shown in the console, then follow the `blazorunico
  
 ```powershell
 .\run.ps1
+```
+
+The app is available at <http://localhost:8080>. Alternatively, run the image directly:
+
+```powershell
+docker run --rm --name blazorunicode -p 8080:8080 blazorunicode
+```
+
+### Publish standalone WebAssembly
+
+```powershell
+.\publish-wasm.ps1
+```
+
+The script cleans the generated [wasm](wasm) directory, then publishes the client in Release mode for `net11.0`. Deploy the contents of [wasm/wwwroot](wasm/wwwroot) to a static host with SPA fallback to `index.html`; no .NET runtime is required on that static host. Do not place hand-written files in the generated output directory.
+
+The Azure Static Web Apps workflow installs the SDK from [global.json](global.json), runs this script, and uploads the prepublished assets rather than relying on the deployment action to choose a .NET version.
+
+### Host WebAssembly using .NET instead of nginx
+
+```powershell
+.\build.ps1 -Wasm
+docker run --rm --name blazorunicode-wasm -p 8080:8080 blazorunicode-wasm
+```
+
+[Dockerfile.wasm](Dockerfile.wasm) reuses the existing ASP.NET Core/Kestrel host to serve the WASM client, framework files, and SPA routes on port **8080**. The application still executes in WebAssembly in the browser; the container does not use nginx. Both container variants run as the .NET image's non-root application user. Configure external HTTP health probes when deploying.
+
+Both build and publish scripts can be invoked from another working directory using their absolute paths and fail explicitly if Docker or publishing fails.
+
+To build all projects, including Aspire:
+
+```powershell
+dotnet build .\BlazorUnicode.slnx -c Release
 ```
 
 
@@ -59,20 +115,28 @@ Here are some useful links and tools:
 
 
 ## Screenshots
-The Main Page
-![](docs/Image1.png)
+Fresh screenshots of the .NET 11 WASM application hosted by ASP.NET Core:
 
-Browsing the Arrows
-![](docs/Image2.png)
+### Overview and collections
+![Dark-theme overview with collection cards and filterable navigation](docs/Image1.png)
 
-Browsing from the Code Point 2500
-![](docs/Image3.png)
+### Browsing arrows
+![Arrows collection with Unicode names and code points](docs/Image2.png)
 
-Example Search for 'angle'
-![](docs/Image4.png)
+### Custom table starting at U+2500
+![Custom box-drawing character table starting at U+2500](docs/Image3.png)
 
-Browsing Map Symbols
-![](docs/Image5.png)
+### Search for 'angle'
+![Unicode name search results for angle](docs/Image4.png)
 
-Browsing Emoticons
-![](docs/Image6.png)
+### Map symbols
+![Map symbols collection](docs/Image5.png)
+
+### Emoticons
+![Emoticons collection](docs/Image6.png)
+
+### Character details and clipboard controls
+![Selected U+2500 character with its name and copyable decimal entity](docs/Image7.png)
+
+### Light theme and collection filtering
+![Light-theme overview with navigation filtered to music](docs/Image8.png)
