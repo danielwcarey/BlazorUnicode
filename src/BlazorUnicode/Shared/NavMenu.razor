@@ -41,6 +41,10 @@
     private bool _collapseNavMenu = true;
     private string Filter { get; set; } = "";
     private List<NavigationEntry> _entries = [];
+    private bool? _entriesDataReady;
+
+    [CascadingParameter(Name = "UnicodeDataReady")]
+    public bool UnicodeDataReady { get; set; }
 
     private IEnumerable<NavigationEntry> FilteredCollections =>
         _entries
@@ -49,8 +53,11 @@
             .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.Path, StringComparer.OrdinalIgnoreCase);
 
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
+        if (_entriesDataReady == UnicodeDataReady) return;
+        _entriesDataReady = UnicodeDataReady;
+        _entries.Clear();
         var usedSymbols = UnicodeCollection.All.Select(collection => collection.Symbol).ToHashSet(StringComparer.Ordinal);
         foreach (var collection in UnicodeCollection.All)
         {
@@ -67,6 +74,7 @@
 
     private string GetSymbol(UnicodeCharacterGroup group, HashSet<string> usedSymbols)
     {
+        if (!UnicodeDataReady) return $"U+{group.StartCode:X}";
         for (var code = group.StartCode; code < group.StartCode + group.ColumnCount * 16; code++)
         {
             if (!Rune.IsValid(code) || ReferenceEquals(Db[code], UnicodeCharacter.Empty)) continue;

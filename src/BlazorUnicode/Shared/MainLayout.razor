@@ -2,8 +2,10 @@
 @implements IDisposable
 @inject UnicodeCharacterDatabase Db
 @inject NavigationManager Navigation
+@inject ILogger<MainLayout> Logger
 <FluentProviders />
 <CascadingValue Value="this" IsFixed="true">
+<CascadingValue Value="Db.IsLoaded" Name="UnicodeDataReady">
 <div class="page" @onkeydown="HandleKeyDown">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <aside id="site-sidebar" class="sidebar @(_sidebarCollapsed ? "sidebar-collapsed" : "")">
@@ -24,6 +26,25 @@
                 <a class="github-link" href="https://github.com/danielwcarey/BlazorUnicode" target="_blank" rel="noopener noreferrer"><i class="bi bi-github" aria-hidden="true"></i> <span>GitHub</span> <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
             </div>
         </header>
+        @if (!Db.IsLoaded)
+        {
+            <div class="data-status">
+                @if (_loadFailed)
+                {
+                    <span role="alert">Unicode data could not be loaded. Search and character names are unavailable.</span>
+                    <button type="button" class="data-retry" @onclick="RetryUnicodeDataAsync">Retry</button>
+                }
+                else
+                {
+                    <span id="unicode-data-status" role="status">@_loadingMessage</span>
+                    <progress aria-labelledby="unicode-data-status" max="100" value="@_downloadProgress"></progress>
+                    @if (_downloadProgress is int progress)
+                    {
+                        <span aria-hidden="true">@progress%</span>
+                    }
+                }
+            </div>
+        }
         <article class="content">
             @Body
         </article>
@@ -44,7 +65,7 @@
                 <span aria-hidden="true">@glyph</span><i class="bi bi-clipboard details-copy-icon" aria-hidden="true"></i>
             </button>
             <dl class="details-list">
-                <div><dt>Name</dt><dd>@(known && !string.IsNullOrEmpty(character.RangeName) ? character.RangeName : "Not assigned in this database")</dd></div>
+                <div><dt>Name</dt><dd>@(known && !string.IsNullOrEmpty(character.RangeName) ? character.RangeName : Db.IsLoaded ? "Not assigned in this database" : _loadFailed ? "Unicode data unavailable" : "Loading Unicode data...")</dd></div>
                 @if (known && !string.IsNullOrEmpty(character.Name))
                 {
                     <div><dt>Alternative name</dt><dd>@character.Name</dd></div>
@@ -62,12 +83,55 @@
     <div id="copy-status" class="copy-status" role="status" aria-live="polite"></div>
 </div>
 </CascadingValue>
+</CascadingValue>
 
 @code {
     private bool _sidebarCollapsed;
     private long? _selectedCode;
+    private bool _loadFailed;
+    private int? _downloadProgress = 0;
+    private string _loadingMessage = "Downloading Unicode data...";
 
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(1);
+            await LoadUnicodeDataAsync();
+            StateHasChanged();
+        }
+    }
+
+    private Task RetryUnicodeDataAsync() => LoadUnicodeDataAsync();
+
+    private async Task LoadUnicodeDataAsync()
+    {
+        _loadFailed = false;
+        _downloadProgress = 0;
+        _loadingMessage = "Downloading Unicode data...";
+        try
+        {
+            await Db.LoadDataAsync(
+                progress =>
+                {
+                    _downloadProgress = progress;
+                    StateHasChanged();
+                },
+                () =>
+                {
+                    _downloadProgress = null;
+                    _loadingMessage = "Unicode data downloaded (100%). Preparing...";
+                    StateHasChanged();
+                });
+        }
+        catch (Exception error)
+        {
+            Logger.LogError(error, "Unable to load the Unicode database.");
+            _loadFailed = true;
+        }
+    }
 
     public void ToggleCharacter(long code)
     {

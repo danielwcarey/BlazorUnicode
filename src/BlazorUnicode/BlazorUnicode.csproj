@@ -6,6 +6,7 @@
 		<ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
 		<WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
 		<AssemblyName>$(AssemblyName.Replace(' ', '_'))</AssemblyName>
+		<UnicodeDataPath>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', 'wwwroot', 'data', 'UnicodeData.txt'))</UnicodeDataPath>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -30,5 +31,25 @@
 		<Folder Include="Properties\PublishProfiles\" />
 		<Folder Include="wwwroot\lib\fonts\" />
 	</ItemGroup>
+
+	<UsingTask TaskName="GetUnicodeDataSize" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Path ParameterType="System.String" Required="true" />
+			<Size ParameterType="System.Int64" Output="true" />
+		</ParameterGroup>
+		<Task>
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				Size = new System.IO.FileInfo(Path).Length;
+			]]></Code>
+		</Task>
+	</UsingTask>
+	<Target Name="AddUnicodeDataSize" BeforeTargets="GetAssemblyAttributes">
+		<GetUnicodeDataSize Path="$(UnicodeDataPath)">
+			<Output TaskParameter="Size" PropertyName="_UnicodeDataSize" />
+		</GetUnicodeDataSize>
+		<ItemGroup>
+			<AssemblyMetadata Include="UnicodeDataSize" Value="$(_UnicodeDataSize)" />
+		</ItemGroup>
+	</Target>
 
 </Project>

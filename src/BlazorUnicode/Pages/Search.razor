@@ -13,7 +13,11 @@
         <div class="form-group"><label for="searchCharacter">Character</label><input type="text" class="form-control" id="searchCharacter" placeholder="e.g. λ" @bind="@SearchCharacter" /></div>
         <div class="form-group"><label for="maxResultCount">Maximum results</label><input type="number" class="form-control" id="maxResultCount" @bind="@MaxResultCount" /></div>
     </div>
-    <button class="action action-primary" @onclick="SearchUnicodeDatabase" @onclick:preventDefault><i class="bi bi-search" aria-hidden="true"></i> Search characters</button>
+    <button class="action action-primary" disabled="@(!UnicodeDataReady)" @onclick="SearchUnicodeDatabase" @onclick:preventDefault><i class="bi bi-search" aria-hidden="true"></i> Search characters</button>
+    @if (!UnicodeDataReady)
+    {
+        <p>Search will be available when the Unicode data is ready.</p>
+    }
 </form>
 <div class="results-message" role="status">@Message</div>
 <div class="results-grid">
@@ -24,6 +28,9 @@
 </div>
 
 @code {
+    [CascadingParameter(Name = "UnicodeDataReady")]
+    public bool UnicodeDataReady { get; set; }
+
     [Parameter]
     public string SearchName { get; set; } = "";
     public string SearchCharacter { get; set; } = "";
