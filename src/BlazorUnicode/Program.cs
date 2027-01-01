@@ -13,8 +13,6 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 var httpClient = new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
 builder.Services.AddScoped(_ => httpClient);
 
-var unicodeCharacterDatabase = new UnicodeCharacterDatabase(httpClient);
-await unicodeCharacterDatabase.LoadDataAsync();
-builder.Services.AddScoped(_ => unicodeCharacterDatabase);
+builder.Services.AddScoped<UnicodeCharacterDatabase>();
 
 await builder.Build().RunAsync();

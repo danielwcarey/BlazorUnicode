@@ -46,5 +46,8 @@ else
     [CascadingParameter]
     public MainLayout? Layout { get; set; }
 
+    [CascadingParameter(Name = "UnicodeDataReady")]
+    public bool UnicodeDataReady { get; set; }
+
     private void SelectCharacter() => Layout?.ToggleCharacter(Code);
 }
