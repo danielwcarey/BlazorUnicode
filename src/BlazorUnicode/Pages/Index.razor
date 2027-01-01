@@ -1,5 +1,38 @@
-﻿@page "/"
-<h3>Welcome</h3>
-<p>
-    Updated for .NET @(System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier)
-</p>
+@page "/"
+<PageTitle>Unicode Explorer</PageTitle>
+
+<h1 class="visually-hidden">Unicode Explorer</h1>
+
+<section class="hero-panel" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <div class="hero-kicker"><span class="status-dot"></span> THE CHARACTER LIBRARY</div>
+        <h2 id="hero-title">A universe of symbols,<br /><span>at your fingertips.</span></h2>
+        <p>From familiar letters to the unexpected, discover the characters that say exactly what you mean.</p>
+        <div class="hero-actions">
+            <a class="action action-primary" href="browse">Explore characters <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a class="action action-secondary" href="search"><i class="bi bi-search" aria-hidden="true"></i> Search Unicode</a>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-outer"></div>
+        <div class="art-orbit orbit-inner"></div>
+        <div class="art-card art-card-main"><span class="art-meta">U+2726 <span>✦</span></span><span class="art-glyph">✦</span><span class="art-name">BLACK FOUR POINTED STAR</span></div>
+        <div class="art-card art-card-small art-arrow">↗</div>
+        <div class="art-card art-card-small art-spark">✳</div>
+        <span class="art-cross art-cross-one">+</span><span class="art-cross art-cross-two">+</span>
+    </div>
+</section>
+
+<div class="section-heading">
+    <h2>Explore collections</h2>
+    <a class="text-link" href="browse">View all characters <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</div>
+
+<div class="collection-grid">
+    <a class="collection-card" href="list_arrows"><span class="collection-glyph" aria-hidden="true">↗</span><span class="collection-arrow" aria-hidden="true">↗</span><span class="collection-name">Arrows</span><span class="collection-description">A little direction goes a long way.</span></a>
+    <a class="collection-card" href="list_geometric"><span class="collection-glyph" aria-hidden="true">◈</span><span class="collection-arrow" aria-hidden="true">↗</span><span class="collection-name">Geometric</span><span class="collection-description">Shapes, patterns, and possibilities.</span></a>
+    <a class="collection-card" href="list_dingbats"><span class="collection-glyph" aria-hidden="true">✳</span><span class="collection-arrow" aria-hidden="true">↗</span><span class="collection-name">Dingbats</span><span class="collection-description">A little something extra.</span></a>
+    <a class="collection-card" href="list_emoticons"><span class="collection-glyph" aria-hidden="true">☺</span><span class="collection-arrow" aria-hidden="true">↗</span><span class="collection-name">Emoticons</span><span class="collection-description">Characters with personality.</span></a>
+</div>
+
+<div class="home-footer"><span>MADE FOR THE CURIOUS <span aria-hidden="true">✳</span></span><span>EXPLORE BEYOND THE ORDINARY</span></div>

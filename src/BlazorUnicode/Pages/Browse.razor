@@ -1,47 +1,42 @@
 ﻿@page "/browse"
 @using System.Globalization
-<h3>Browse</h3>
+<PageTitle>Browse | Unicode Explorer</PageTitle>
+<div class="page-heading">
+    <p class="eyebrow"><span class="eyebrow-line"></span> CHARACTER LIBRARY</p>
+    <h1>Browse characters<span class="heading-accent">.</span></h1>
+    <p class="page-intro">Find your way through Unicode, one character at a time.</p>
+</div>
 @if (ShowInput)
 {
-    <form>
-        <div class="form-group">
-            <label for="startCode">Start Code (hexadecimal)</label>
-            <input type="text" class="form-control" id="startCode" placeholder="2500 - Hexvalue" @bind="@StartCode" />
+    <form class="tool-panel">
+        <div class="panel-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Build a character table</h2><p>Choose a starting point and see what you discover.</p></div><span class="panel-icon" aria-hidden="true">⌘</span></div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="startCode">Start code <span>(hexadecimal)</span></label>
+                <input type="text" class="form-control" id="startCode" placeholder="e.g. 2500" @bind="@StartCode" />
+            </div>
+            <div class="form-group">
+                <label for="columnCount">Column count</label>
+                <select class="form-control" id="columnCount" @bind="@ColumnCount">
+                    <option>1</option><option>2</option><option>3</option><option>4</option>
+                    <option>5</option><option>6</option><option>7</option><option>8</option>
+                </select>
+            </div>
         </div>
-        <div class="form-group">
-            <label for="columnCount">Column Count</label>
-            <select class="form-control" id="columnCount" @bind="@ColumnCount">
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-                <option>4</option>
-                <option>5</option>
-                <option>6</option>
-                <option>7</option>
-                <option>8</option>
-            </select>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" value="" id="showUnicodeName" @bind="@ShowUnicodeName">
-            <label class="form-check-label" for="showUnicodeName">
-                Show Unicode Name
-            </label>
-        </div>
-        <button @onclick="@BuildTable" @onclick:preventDefault>Show Table</button>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="showUnicodeName" @bind="@ShowUnicodeName"><label class="form-check-label" for="showUnicodeName">Show Unicode names</label></div>
+        <button class="action action-primary" @onclick="@BuildTable" @onclick:preventDefault>Show table <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
     </form>
-    <div class="horizontal-rule-dark"></div>
-    <h3>Quick Tables</h3>
-    @foreach (var group in UnicodeCharacterGroup.All.OrderBy(g => g.Name))
-    {
-        <button @onclick='@(_ => SelectGroup(group))'>@group.Name</button>
-    }
-
+    <div class="section-heading compact"><div><p class="eyebrow">JUMP RIGHT IN</p><h2>Quick tables</h2><p>Start exploring a character set.</p></div></div>
+    <div class="quick-grid">
+        @foreach (var group in UnicodeCharacterGroup.All.OrderBy(g => g.Name))
+        {
+            <button type="button" class="quick-item" @onclick='@(_ => SelectGroup(group))'>@group.Name <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+        }
+    </div>
 }
 else
 {
-    <form>
-        <button @onclick="@CloseTable" @onclick:preventDefault>Close</button>
-    </form>
+    <button class="action action-secondary back-button" type="button" @onclick="@CloseTable"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to browse</button>
     <CodePointTable StartCode="@StartCodeLong" ColumnCount="@ColumnCount" Title="@Title" ShowUnicodeName="@ShowUnicodeName" />
 }
 @code {

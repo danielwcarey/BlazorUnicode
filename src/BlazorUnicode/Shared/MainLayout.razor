@@ -1,17 +1,92 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject UnicodeCharacterDatabase Db
+@inject NavigationManager Navigation
 <FluentProviders />
-<div class="page">
-    <div class="sidebar">
+<CascadingValue Value="this" IsFixed="true">
+<div class="page" @onkeydown="HandleKeyDown">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <aside id="site-sidebar" class="sidebar @(_sidebarCollapsed ? "sidebar-collapsed" : "")">
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://github.com/danielwcarey/BlazorUnicode" target="_blank" class="ml-md-auto">Github</a>
-        </div>
-
-        <article class="content px-4">
+    <main id="main-content" tabindex="-1">
+        <header class="top-row">
+            <div class="top-start">
+                <button class="sidebar-toggle" type="button" aria-controls="site-sidebar" aria-expanded="@(_sidebarCollapsed ? "false" : "true")" aria-label="@(_sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")" @onclick="ToggleSidebar"><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></button>
+                <div class="top-context"><span class="context-dot"></span> THE UNICODE EXPLORER <span class="context-divider">/</span> <span class="context-secondary">A little space for characters</span></div>
+            </div>
+            <div class="top-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle>
+                    <span class="theme-to-light"><i class="bi bi-sun" aria-hidden="true"></i> <span class="visually-hidden">Switch to </span>Light<span class="visually-hidden"> mode</span></span>
+                    <span class="theme-to-dark"><i class="bi bi-moon-stars" aria-hidden="true"></i> <span class="visually-hidden">Switch to </span>Dark<span class="visually-hidden"> mode</span></span>
+                </button>
+                <a class="github-link" href="https://github.com/danielwcarey/BlazorUnicode" target="_blank" rel="noopener noreferrer"><i class="bi bi-github" aria-hidden="true"></i> <span>GitHub</span> <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
+        </header>
+        <article class="content">
             @Body
         </article>
     </main>
+    @if (_selectedCode is long code)
+    {
+        var character = Db[code];
+        var known = !ReferenceEquals(character, UnicodeCharacter.Empty);
+        var glyph = code is >= 0 and <= 0x10ffff and not (>= 0xd800 and <= 0xdfff)
+            ? char.ConvertFromUtf32((int)code) : "";
+        <aside id="character-details" class="character-details" aria-labelledby="character-details-title">
+            <div class="details-header">
+                <div><p class="eyebrow">CHARACTER DETAILS</p><h2 id="character-details-title">U+@(code.ToString("X4"))</h2></div>
+                <button class="details-close" type="button" aria-label="Close character details" @onclick="CloseDetails"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <button type="button" class="details-glyph copy-symbol" data-code="@(code)" disabled="@(glyph.Length == 0)"
+                    aria-label="@($"Copy U+{code:X4} to clipboard")" title="Copy character">
+                <span aria-hidden="true">@glyph</span><i class="bi bi-clipboard details-copy-icon" aria-hidden="true"></i>
+            </button>
+            <dl class="details-list">
+                <div><dt>Name</dt><dd>@(known && !string.IsNullOrEmpty(character.RangeName) ? character.RangeName : "Not assigned in this database")</dd></div>
+                @if (known && !string.IsNullOrEmpty(character.Name))
+                {
+                    <div><dt>Alternative name</dt><dd>@character.Name</dd></div>
+                }
+                <div><dt>Code point</dt><dd>U+@(code.ToString("X4"))</dd></div>
+                <div><dt>Decimal entity</dt><dd class="details-entity"><span>&amp;#@(code);</span>
+                    <button type="button" class="copy-symbol details-entity-copy" data-code="@(code)" data-copy-format="decimal"
+                            aria-label="@($"Copy decimal entity for U+{code:X4} to clipboard")" title="Copy decimal entity">
+                        <i class="bi bi-clipboard" aria-hidden="true"></i>
+                    </button>
+                </dd></div>
+            </dl>
+        </aside>
+    }
+    <div id="copy-status" class="copy-status" role="status" aria-live="polite"></div>
 </div>
+</CascadingValue>
+
+@code {
+    private bool _sidebarCollapsed;
+    private long? _selectedCode;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    public void ToggleCharacter(long code)
+    {
+        _selectedCode = _selectedCode == code ? null : code;
+        StateHasChanged();
+    }
+
+    private void ToggleSidebar() => _sidebarCollapsed = !_sidebarCollapsed;
+    private void CloseDetails() => _selectedCode = null;
+    private void HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape") CloseDetails();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _selectedCode = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

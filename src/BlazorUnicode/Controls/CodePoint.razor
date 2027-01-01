@@ -1,26 +1,39 @@
 ﻿@inject UnicodeCharacterDatabase Db
 @{
-    var character = Char.ConvertFromUtf32((int)Code); // Allows for utf-16 code units
     var unicodeCharacter = Db[Code];
+    var known = !ReferenceEquals(unicodeCharacter, UnicodeCharacter.Empty);
+    var character = Code is >= 0 and <= 0x10ffff and not (>= 0xd800 and <= 0xdfff)
+        ? char.ConvertFromUtf32((int)Code) : "";
 }
+<div class="code-point-control">
+<button type="button" class="code-point-button" aria-label="@($"Character U+{Code:X4}{(known ? $", {unicodeCharacter.RangeName}" : "")}")" @onclick="SelectCharacter">
 @if (ShowUnicodeName)
 {
-    <div class="UData">
-        <span class='ULetter'>@unicodeCharacter.Character</span>
-        <span class='UName'>@unicodeCharacter.RangeName</span>
-        <span class='UName'>@unicodeCharacter.Name</span>
-        <span class="UCode">0x@(unicodeCharacter.CodePointHex)</span>
-        <span class="UCode">&amp;#@(unicodeCharacter.CodePoint);</span>
-    </div>
+    <span class="UData">
+        <span class='ULetter'>@character</span>
+        @if (known)
+        {
+            <span class='UName'>@unicodeCharacter.RangeName</span>
+            <span class='UName'>@unicodeCharacter.Name</span>
+        }
+        <span class="UCode">0x@(Code.ToString("X4"))</span>
+        <span class="UCode">&amp;#@Code;</span>
+    </span>
 }
 else
 {
-    <div class="UData">
+    <span class="UData">
         <span class='ULetter'>&#160;@(character)&#160;</span>
-        <span class="UCode">0x@(unicodeCharacter.CodePointHex)</span>
-        <span class="UCode">&amp;#@(unicodeCharacter.CodePoint);</span>
-    </div>
+        <span class="UCode">0x@(Code.ToString("X4"))</span>
+        <span class="UCode">&amp;#@Code;</span>
+    </span>
 }
+</button>
+<button type="button" class="copy-symbol code-copy" data-code="@Code" disabled="@(character.Length == 0)"
+        aria-label="@($"Copy U+{Code:X4} to clipboard")" title="Copy character">
+    <i class="bi bi-clipboard" aria-hidden="true"></i>
+</button>
+</div>
 
 @code {
 
@@ -29,4 +42,9 @@ else
 
     [Parameter]
     public bool ShowUnicodeName { get; set; } = true;
+
+    [CascadingParameter]
+    public MainLayout? Layout { get; set; }
+
+    private void SelectCharacter() => Layout?.ToggleCharacter(Code);
 }
