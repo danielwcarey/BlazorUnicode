@@ -1,0 +1,22 @@
+@page "/collections/{Slug}"
+
+@if (CurrentCollection is { } collection)
+{
+    <PageTitle>@collection.Name | Unicode Explorer</PageTitle>
+    <h1 class="collection-heading">@collection.Name</h1>
+    <CodePointGroup UnicodeCharacterGroup="collection.Groups" />
+}
+else
+{
+    <PageTitle>Collection not found | Unicode Explorer</PageTitle>
+    <h1>Collection not found</h1>
+    <p>Choose a collection from the navigation to continue exploring.</p>
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    private UnicodeCollection? CurrentCollection => UnicodeCollection.All.FirstOrDefault(
+        collection => string.Equals(collection.Path, $"collections/{Slug}", StringComparison.OrdinalIgnoreCase));
+}

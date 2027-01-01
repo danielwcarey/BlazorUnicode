@@ -1,105 +1,92 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">BlazorUnicode</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
+@inject UnicodeCharacterDatabase Db
+@using System.Globalization
+@using System.Text
+
+<div class="brand-row">
+    <a class="brand" href="">
+        <span class="brand-mark" aria-hidden="true">U<span>+</span></span>
+        <span class="brand-copy"><strong>unicode</strong><small>CHARACTER EXPLORER</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="@(_collapseNavMenu ? "false" : "true")" aria-controls="primary-navigation" @onclick="ToggleNavMenu">
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
 </div>
 
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Welcome
-            </NavLink>
+<div id="primary-navigation" class="@NavMenuCssClass nav-scrollable">
+    <nav aria-label="Main navigation">
+        <div class="discover-nav">
+            <div class="nav-label">DISCOVER</div>
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</NavLink>
+            <NavLink class="nav-link" href="browse" @onclick="CloseNavMenu"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Browse characters</NavLink>
+            <NavLink class="nav-link" href="search" @onclick="CloseNavMenu"><i class="bi bi-search" aria-hidden="true"></i> Search</NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="browse">
-                <span class="bi bi-book-nav-menu" aria-hidden="true"></span> Browse
-            </NavLink>
+        <label class="nav-label collections-label" for="collection-filter">COLLECTIONS</label>
+        <input id="collection-filter" class="collection-filter" type="search" placeholder="Filter collections" @bind="Filter" @bind:event="oninput" />
+        <div class="collections-scrollable">
+            @foreach (var collection in FilteredCollections)
+            {
+                <NavLink class="nav-link" href="@collection.Path" @onclick="CloseNavMenu"><span class="nav-symbol" aria-hidden="true">@collection.Symbol</span><span>@collection.Name<small class="nav-code">@collection.Description</small></span></NavLink>
+            }
+            @if (!FilteredCollections.Any())
+            {
+                <p class="no-collections" role="status">No collections found.</p>
+            }
         </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="search">
-                <span class="bi bi-search-nav-menu" aria-hidden="true"></span> Search
-            </NavLink>
-        </div>
-        <li>
-            <div style="border-bottom:thick solid white;"></div>
-        </li>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_boxes">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Boxes
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_arrows">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Arrows
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_dingbats">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Dingbats
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_emoticons">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Emoticons
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_mapsymbols">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Map Symbols
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_supersubscripts">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Super/Sub-Scripts
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_geometric">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Geometric
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_letters">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Letters
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_punctuation">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Punctuation
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="list_games">
-                <span class="bi bi-unicode-list-nav-menu" aria-hidden="true"></span> Games
-            </NavLink>
-        </div>
-
     </nav>
+    <div class="sidebar-note"><span class="status-dot"></span> Your guide to every glyph</div>
 </div>
 
 @code {
     private bool _collapseNavMenu = true;
+    private string Filter { get; set; } = "";
+    private List<NavigationEntry> _entries = [];
+
+    private IEnumerable<NavigationEntry> FilteredCollections =>
+        _entries
+            .Where(item => item.Name.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase)
+                || item.Description.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase))
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.Path, StringComparer.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        var usedSymbols = UnicodeCollection.All.Select(collection => collection.Symbol).ToHashSet(StringComparer.Ordinal);
+        foreach (var collection in UnicodeCollection.All)
+        {
+            _entries.Add(new(collection.Name, collection.Symbol, collection.Path,
+                $"Collection · {collection.Groups.Count} {(collection.Groups.Count == 1 ? "table" : "tables")}"));
+            foreach (var group in collection.Groups)
+            {
+                var end = group.StartCode + group.ColumnCount * 16 - 1;
+                _entries.Add(new(group.Name, GetSymbol(group, usedSymbols), $"tables/{group.StartCode:X}",
+                    $"Table in {collection.Name} · U+{group.StartCode:X4}–U+{end:X4}"));
+            }
+        }
+    }
+
+    private string GetSymbol(UnicodeCharacterGroup group, HashSet<string> usedSymbols)
+    {
+        for (var code = group.StartCode; code < group.StartCode + group.ColumnCount * 16; code++)
+        {
+            if (!Rune.IsValid(code) || ReferenceEquals(Db[code], UnicodeCharacter.Empty)) continue;
+            var rune = new Rune(code);
+            if (Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format
+                or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
+                or UnicodeCategory.EnclosingMark or UnicodeCategory.SpaceSeparator
+                or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+                or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned) continue;
+            var symbol = rune.ToString();
+            if (usedSymbols.Add(symbol)) return symbol;
+        }
+        return $"U+{group.StartCode:X}";
+    }
+
+    private sealed record NavigationEntry(string Name, string Symbol, string Path, string Description);
 
     private string? NavMenuCssClass => _collapseNavMenu ? "collapse" : null;
 
-    private void ToggleNavMenu()
-    {
-        _collapseNavMenu = !_collapseNavMenu;
-    }
+    private void ToggleNavMenu() => _collapseNavMenu = !_collapseNavMenu;
+
+    private void CloseNavMenu() => _collapseNavMenu = true;
 }
-
-
-

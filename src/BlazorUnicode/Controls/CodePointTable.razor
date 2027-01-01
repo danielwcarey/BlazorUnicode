@@ -11,33 +11,37 @@
     } while (columnCount > 0);
     //IEnumerable<long> columns = Enumerable.Range<long>(columnStart, ColumnCount);
 }
+<details class="table-disclosure" open>
+<summary>@(string.IsNullOrEmpty(Title) ? $"Unicode table U+{StartCode:X4}" : Title)</summary>
+<div class="table-scroll">
+@foreach (var column in columns)
+{
 <table class="UTable">
+    <caption class="visually-hidden">@(string.IsNullOrEmpty(Title) ? $"Unicode table U+{StartCode:X4}" : Title) · U+@(column.ToString("X"))0–U+@(column.ToString("X"))F</caption>
     <thead>
-        <tr><td colspan='@(ColumnCount + 1)' style='text-align:center'><div class="UTable-Title">@Title</div></td></tr>
         <tr>
-            <td />
-            @foreach (var column in columns)
-            {
-                <td style="text-align:center;"><div class='UTable-ColumnTitle'>@($"{column:X}")</div></td>
-            }
+            <th scope="col"><span class="visually-hidden">Final hex digit</span></th>
+            <th scope="col"><div class='UTable-ColumnTitle'>@($"{column:X}")</div></th>
         </tr>
     </thead>
     <tbody>
         @for (var row = 0x00; row <= 0x0f; row++)
         {
             <tr>
-                <td><br /><div class='UTable-RowTitle'>@($"{row:X}")</div></td>
-                @foreach (var column in columns)
-                {
+                <th scope="row"><div class='UTable-RowTitle'>@($"{row:X}")</div></th>
+                @{
                     var code = column * 16 + row;
+                }
                     <td>
                         <CodePoint Code="code" ShowUnicodeName="ShowUnicodeName" />
                     </td>
-                }
             </tr>
         }
     </tbody>
 </table>
+}
+</div>
+</details>
 
 @code {
     [Parameter]
