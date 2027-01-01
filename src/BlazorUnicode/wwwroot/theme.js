@@ -13,6 +13,12 @@
         console.warn("Unable to read the saved color theme.", error);
     }
 
+    systemDark.addEventListener("change", () => {
+        if (meta.content === "light dark") {
+            apply(null);
+        }
+    });
+
     document.addEventListener("click", event => {
         if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
 

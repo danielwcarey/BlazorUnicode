@@ -1,15 +1,30 @@
 {
-  "name": "BlazorUnicode",
-  "short_name": "BlazorUnicode",
+  "name": "Unicode Character Explorer",
+  "short_name": "Unicode Explorer",
+  "description": "Explore, search, and copy Unicode characters.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#03173d",
+  "background_color": "#e9f1e8",
+  "theme_color": "#0c1a14",
   "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
     {
       "src": "icon-512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ]
 }
