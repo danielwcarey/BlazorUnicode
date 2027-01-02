@@ -18,7 +18,7 @@ Some of the things I find myself doing frequently is:
 
 * A redesigned character explorer with light and dark themes, responsive navigation, and a collapsible sidebar.
 * Filterable navigation for 15 collections and their individual tables, including arrows, boxes, languages, ancient alphabets, mathematics, music, games, and emoticons.
-* Custom character tables with a hexadecimal starting point, one to eight columns, and optional Unicode names.
+* Responsive character cards in code-point order, with custom ranges starting at a hexadecimal code point and spanning one to eight 16-character blocks, and optional Unicode names.
 * Search by character name or a pasted character, with an adjustable maximum result count.
 * The interface opens while Unicode data downloads and prepares in the background, with download progress shown; search becomes available when it is ready.
 * Select a character to view its name, alternative name, code point, and decimal HTML entity in a details panel. Close the panel with its close button or Escape.

@@ -1,5 +1,4 @@
-﻿@inject UnicodeCharacterDatabase Db
-@{
+﻿@{
     var columnStart = StartCode >> 4;
     var columnCount = ColumnCount;
     var columns = new List<long>();
@@ -9,38 +8,21 @@
         columnStart++;
         columnCount--;
     } while (columnCount > 0);
-    //IEnumerable<long> columns = Enumerable.Range<long>(columnStart, ColumnCount);
 }
 <details class="table-disclosure" open>
-<summary>@(string.IsNullOrEmpty(Title) ? $"Unicode table U+{StartCode:X4}" : Title)</summary>
-<div class="table-scroll">
+<summary>@(string.IsNullOrEmpty(Title) ? $"Unicode characters U+{StartCode:X4}" : Title)</summary>
+<ul class="code-point-grid">
 @foreach (var column in columns)
 {
-<table class="UTable">
-    <caption class="visually-hidden">@(string.IsNullOrEmpty(Title) ? $"Unicode table U+{StartCode:X4}" : Title) · U+@(column.ToString("X"))0–U+@(column.ToString("X"))F</caption>
-    <thead>
-        <tr>
-            <th scope="col"><span class="visually-hidden">Final hex digit</span></th>
-            <th scope="col"><div class='UTable-ColumnTitle'>@($"{column:X}")</div></th>
-        </tr>
-    </thead>
-    <tbody>
-        @for (var row = 0x00; row <= 0x0f; row++)
-        {
-            <tr>
-                <th scope="row"><div class='UTable-RowTitle'>@($"{row:X}")</div></th>
-                @{
-                    var code = column * 16 + row;
-                }
-                    <td>
-                        <CodePoint Code="code" ShowUnicodeName="ShowUnicodeName" />
-                    </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    @for (var row = 0x00; row <= 0x0f; row++)
+    {
+        var code = column * 16 + row;
+        <li class="code-point-card">
+            <CodePoint Code="code" ShowUnicodeName="ShowUnicodeName" />
+        </li>
+    }
 }
-</div>
+</ul>
 </details>
 
 @code {
